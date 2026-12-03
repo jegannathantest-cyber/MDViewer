@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090b14">
+  <title>MD Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M7 22V10h3l3 5 3-5h3v12h-3v-7l-3 5-3-5v7z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div id="app">
+    <aside id="sidebar">
+      <div class="brand">
+        <span class="logo">M↓</span>
+        <span class="brand-name">MD Studio</span>
+      </div>
+
+      <div class="side-actions">
+        <button id="openFolderBtn" class="btn primary grow" title="Open folder">
+          <svg viewBox="0 0 24 24" class="ico"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span class="lbl">Open folder</span>
+        </button>
+        <button id="refreshBtn" class="icon-btn" title="Rescan folder" disabled>
+          <svg viewBox="0 0 24 24" class="ico stroke"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+        </button>
+        <button id="newFileBtn" class="icon-btn" title="New markdown file" disabled>
+          <svg viewBox="0 0 24 24" class="ico stroke"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <div id="folderBar" class="folder-bar" hidden>
+        <div id="folderName" class="folder-name"></div>
+        <button id="collapseAllBtn" class="icon-btn sm" title="Collapse all folders">
+          <svg viewBox="0 0 24 24" class="ico stroke"><path d="M8 4l4 4 4-4M8 20l4-4 4 4"/></svg>
+        </button>
+        <button id="expandAllBtn" class="icon-btn sm" title="Expand all folders">
+          <svg viewBox="0 0 24 24" class="ico stroke"><path d="M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>
+        </button>
+      </div>
+
+      <label class="search">
+        <svg viewBox="0 0 24 24" class="ico stroke"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Search notes…" autocomplete="off" disabled>
+        <kbd>⌘K</kbd>
+      </label>
+
+      <nav id="tree" aria-label="Markdown files"></nav>
+      <div id="stats" class="side-footer"></div>
+    </aside>
+
+    <div id="resizer" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+    <main id="main" data-state="welcome">
+      <div id="progress"><span></span></div>
+
+      <header id="topbar">
+        <div id="crumbs" class="crumbs"></div>
+        <span id="docStats" class="doc-stats"></span>
+        <div class="seg" id="modeSeg" role="tablist" aria-label="View mode">
+          <button data-mode="read" role="tab">Read</button>
+          <button data-mode="split" role="tab">Split</button>
+          <button data-mode="edit" role="tab">Edit</button>
+        </div>
+        <button id="saveBtn" class="btn save" disabled title="Save (⌘S)">
+          <svg viewBox="0 0 24 24" class="ico stroke"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>
+          Save
+        </button>
+        <button id="outlineBtn" class="icon-btn" title="Toggle outline">
+          <svg viewBox="0 0 24 24" class="ico stroke"><path d="M4 6h16M4 12h10M4 18h13"/></svg>
+        </button>
+      </header>
+
+      <section id="workspace" class="mode-read">
+        <div id="editorPane">
+          <textarea id="editor" spellcheck="false" placeholder="Start writing markdown…"></textarea>
+        </div>
+        <div id="previewPane">
+          <article id="preview" class="md"></article>
+        </div>
+        <aside id="outline" aria-label="Outline"></aside>
+      </section>
+
+      <section id="welcome">
+        <div class="hero">
+          <div class="logo big">M↓</div>
+          <h1>MD Studio</h1>
+          <p class="tagline">Read, write and preview your markdown notes in a beautiful dark workspace.</p>
+          <div class="hero-actions">
+            <button id="heroOpenBtn" class="btn primary xl">
+              <svg viewBox="0 0 24 24" class="ico"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              Open a folder
+            </button>
+            <button id="reopenBtn" class="btn ghost xl" hidden></button>
+          </div>
+          <p class="hint">or drop a folder anywhere on this page</p>
+          <div class="features">
+            <div class="feat f1"><b>Folder browser</b><span>Pick a folder and every <code>.md</code> file shows up in the left panel.</span></div>
+            <div class="feat f2"><b>Live editor</b><span>Write with a live split preview and save straight back to the file.</span></div>
+            <div class="feat f3"><b>Rich rendering</b><span>Tables, code highlighting, callouts, task lists and Mermaid diagrams.</span></div>
+          </div>
+          <p class="hint small" id="compatHint"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="newDlg">
+    <form method="dialog" id="newForm">
+      <h3>New markdown file</h3>
+      <p id="newWhere" class="muted"></p>
+      <input id="newName" type="text" placeholder="my-notes.md" autocomplete="off" spellcheck="false">
+      <div class="dlg-actions">
+        <button type="button" class="btn ghost" id="newCancel">Cancel</button>
+        <button type="submit" class="btn primary">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="fallbackInput" webkitdirectory multiple hidden>
+
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/highlight.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
