@@ -833,6 +833,35 @@ window.addEventListener('drop', async (e) => {
   toast('Drop a folder (Chrome / Edge) to open it', 'info');
 });
 
+/* ---------- Open a document sent by the page that opened this tab (e.g. the local test dashboard) ---------- */
+// Only a loopback http origin named in ?from= that is also window.opener may send a document; it is rendered like any other file.
+const IMPORT_FROM = (() => {
+  const q = new URLSearchParams(location.search);
+  if (!window.opener || !q.has('import')) return null;
+  try {
+    const u = new URL(q.get('from'));
+    return u.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname) ? u.origin : null;
+  } catch { return null; }
+})();
+
+async function importDocument({ name, text }) {
+  let fileName = String(name || 'document.md').replace(/[\\/]/g, '-').slice(0, 120);
+  if (!MD_RE.test(fileName)) fileName += '.md';
+  if (isDirty() && !confirm('Discard unsaved changes?')) return;
+  const out = { entries: new Map([[fileName, { path: fileName, name: fileName, dirPath: '', text, saved: text }]]), dirs: new Map(), assets: new Map() };
+  state.rootHandle = null;
+  await applyScan('Opened from dashboard', out, false);
+}
+
+if (IMPORT_FROM) {
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (ev.origin !== IMPORT_FROM || ev.source !== window.opener || d?.type !== 'mdstudio:open' || typeof d.text !== 'string') return;
+    importDocument(d);
+  });
+  window.opener.postMessage({ type: 'mdstudio:ready' }, IMPORT_FROM);
+}
+
 /* ---------- Sidebar resize ---------- */
 (function initResizer() {
   const saved = localStorage.getItem('mds.sidebar');
@@ -881,6 +910,12 @@ window.addEventListener('beforeunload', (e) => {
     ? 'Tip: changes you save are written straight back to your files.'
     : 'This browser can open folders read-only; “Save” downloads the edited file. Use Chrome or Edge to save in place.';
   if (!HAS_FS) return;
+  // an opener is about to send a document: only fall back to the last folder when none arrives
+  if (IMPORT_FROM) { setTimeout(() => { if (!state.entries.size) restoreSavedFolder(); }, 4000); return; }
+  await restoreSavedFolder();
+})();
+
+async function restoreSavedFolder() {
   try {
     const h = await idb.get('root');
     if (!h) return;
@@ -890,4 +925,4 @@ window.addEventListener('beforeunload', (e) => {
     el.reopen.textContent = `Reopen “${h.name}”`;
     el.reopen.hidden = false;
   } catch { /* no saved folder */ }
-})();
+}
