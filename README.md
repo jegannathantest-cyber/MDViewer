@@ -70,25 +70,46 @@ Folders ignored when scanning: names starting with `.`, `node_modules`, `__pycac
 
 ## Project structure
 
+MD Studio is split into a host-independent **core** (everything that turns Markdown into the coloured preview) and thin **hosts** that supply files, saving and chrome.
+
 ```
 MDViewer/
-├── index.html        Page layout
-├── styles.css        Dark theme, colours and Markdown styling
-├── app.js            Folder loading, tree, editor, rendering, saving
-├── start.command     macOS launcher (local server + open browser)
-└── vendor/           Bundled libraries (work offline)
-    ├── marked.min.js       Markdown parser (marked 12.0.2)
-    ├── purify.min.js       HTML sanitiser (DOMPurify 3.1.6)
-    ├── highlight.min.js    Code highlighting (highlight.js 11.10.0)
-    └── mermaid.min.js      Diagrams (Mermaid 10.9.1, loaded only when a diagram is present)
+├── core/                       Host-independent rendering — shared by every host
+│   ├── md-core.js              MDCore: parse, sanitise, highlight, callouts, Mermaid, outline, progress
+│   ├── preview.css             Theme tokens, Markdown styling, outline, scrollbars
+│   └── vendor/                 Bundled libraries (work offline)
+│       ├── marked.min.js       Markdown parser (marked 12.0.2)
+│       ├── purify.min.js       HTML sanitiser (DOMPurify 3.1.6)
+│       ├── highlight.min.js    Code highlighting (highlight.js 11.10.0)
+│       └── mermaid.min.js      Diagrams (Mermaid 10.9.1, loaded only when a diagram is present)
+├── index.html                  Browser host: page layout
+├── styles.css                  Browser host: sidebar, top bar, welcome screen, dialogs
+├── app.js                      Browser host: folder loading, tree, editor, saving
+├── start.command               macOS launcher (local server + open browser)
+└── vscode-extension/           VS Code host (see below)
 ```
+
+A host loads `core/preview.css` and the vendor scripts, then `core/md-core.js`, and calls:
+
+```js
+MDCore.configure({ mermaidSrc: 'core/vendor/mermaid.min.js' });
+const view = MDCore.createPreview({ pane, article, outline, progress, notify, onOpenLink });
+const { words, minutes } = view.render(markdownText, { dirPath, hasDoc, resolveImage });
+```
+
+`hasDoc` decides which relative links are clickable and `resolveImage` turns a relative image path into a loadable URL — the only two places where a host's file system leaks in.
+
+## VS Code extension
+
+[vscode-extension/](vscode-extension/) makes MD Studio the **default viewer for Markdown files in VS Code** (outline, Mermaid, callouts, live updates), with an **Edit** button that opens the normal text editor beside it. See [vscode-extension/README.md](vscode-extension/README.md) for installing, running and packaging it.
 
 ## Customising
 
-- **Colours and fonts:** edit the CSS variables at the top of `styles.css` (`--violet`, `--pink`, `--cyan`, …).
-- **Markdown look:** the `/* ---------- Markdown ---------- */` section of `styles.css`.
-- **Diagram colours:** `themeVariables` in `loadMermaid()` in `app.js`.
-- **Files to ignore or accepted extensions:** `IGNORE`, `MD_RE` and `ASSET_RE` at the top of `app.js`.
+- **Colours and fonts:** edit the CSS variables at the top of `core/preview.css` (`--violet`, `--pink`, `--cyan`, …). They apply to the browser app and the VS Code extension.
+- **Markdown look:** the `/* ---------- Markdown ---------- */` section of `core/preview.css`.
+- **Diagram colours:** `themeVariables` in `loadMermaid()` in `core/md-core.js`.
+- **Accepted extensions:** `MD_RE` and `ASSET_RE` at the top of `core/md-core.js`; folders to skip: `IGNORE` at the top of `app.js`.
+- **App layout (sidebar, top bar, welcome screen):** `styles.css`.
 
 ## Privacy and stored data
 
