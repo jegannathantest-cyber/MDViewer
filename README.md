@@ -31,6 +31,7 @@ To stop the server, press `Ctrl+C` in the terminal (or close the window that `st
 - Rescan button (Chrome / Edge) to pick up files added or changed on disk; **+** creates a new `.md` file.
 - Remembers the last folder and last opened file.
 - Drop a folder anywhere on the page to open it (Chrome / Edge).
+- Another local page can open one document here: it opens this page with `?import=1&from=<its origin>` (`window.open`) and, after the page posts `{ type: 'mdstudio:ready' }`, replies with `{ type: 'mdstudio:open', name, text }`. Only a `http://127.0.0.1`, `localhost` or `[::1]` origin that is also `window.opener` is accepted. The document is in memory (no folder, **Save** downloads it). The Meeting CRUD test dashboard uses this for `results.md`.
 
 ### Reading
 - Always dark theme with gradient headings, coloured tables, list markers and code blocks.
