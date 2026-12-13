@@ -1,0 +1,5 @@
+# VS Code extension: generated copy of ./core and build output
+vscode-extension/media/core/
+vscode-extension/node_modules/
+*.vsix
+.DS_Store

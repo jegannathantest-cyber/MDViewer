@@ -1,0 +1,116 @@
+{
+  "name": "md-studio",
+  "displayName": "MD Studio",
+  "description": "A colourful, always-dark Markdown viewer that opens .md files by default — outline, callouts, syntax-highlighted code and Mermaid diagrams — with one click to edit in the normal text editor.",
+  "version": "0.2.0",
+  "publisher": "local-dev",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "preview",
+    "mermaid",
+    "outline"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "mdStudio.openEditor",
+        "title": "Open with MD Studio",
+        "category": "MD Studio",
+        "icon": "$(book)"
+      },
+      {
+        "command": "mdStudio.openPreview",
+        "title": "Open Preview",
+        "category": "MD Studio",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "mdStudio.openPreviewToSide",
+        "title": "Open Preview to the Side",
+        "category": "MD Studio",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "mdStudio.openEditor",
+          "when": "editorLangId == markdown",
+          "group": "navigation@0"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "mdStudio.openEditor",
+          "when": "resourceLangId == markdown",
+          "group": "navigation@30"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "mdStudio.openEditor",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "mdStudio.openPreview",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "mdStudio.openPreviewToSide",
+          "when": "editorLangId == markdown"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "MD Studio",
+      "properties": {
+        "mdStudio.showOutline": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the “On this page” outline next to the preview (it is hidden automatically in narrow panels)."
+        },
+        "mdStudio.allowRemoteImages": {
+          "type": "boolean",
+          "default": true,
+          "description": "Load images referenced with https:// URLs. Turn off to render only local and embedded (data:) images. Takes effect when the preview reloads."
+        }
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "mdStudio.editor",
+        "displayName": "MD Studio",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          },
+          {
+            "filenamePattern": "*.mdown"
+          },
+          {
+            "filenamePattern": "*.mkd"
+          }
+        ],
+        "priority": "default"
+      }
+    ]
+  },
+  "scripts": {
+    "sync": "node scripts/sync-core.js",
+    "vscode:prepublish": "node scripts/sync-core.js",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository --skip-license"
+  }
+}

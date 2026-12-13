@@ -1,0 +1,6 @@
+.vscode/**
+scripts/**
+test/**
+**/*.map
+**/*.md.bak
+.gitignore

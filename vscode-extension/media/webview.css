@@ -1,0 +1,52 @@
+/* VS Code host layout. Theme tokens, Markdown, outline and scrollbar styles come from core/preview.css. */
+html, body { height: 100%; margin: 0; padding: 0; }
+body { overflow: hidden; }
+
+#app { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+#topbar {
+  display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; flex: none;
+  background: rgba(11, 13, 26, 0.7); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+}
+.crumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; overflow: hidden; }
+.crumbs .seg-c { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.crumbs .sep { color: rgba(255, 255, 255, 0.2); }
+.crumbs .cur { color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.doc-stats { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+.icon-btn {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; flex: none; color: var(--muted);
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03); transition: background 0.15s, color 0.15s;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, 0.09); color: var(--cyan); }
+.icon-btn.on { color: var(--violet); border-color: rgba(167, 139, 250, 0.5); background: rgba(167, 139, 250, 0.12); }
+.edit-btn {
+  display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; flex: none; border-radius: 9px;
+  font-size: 12.5px; font-weight: 700; color: #fff; border: 1px solid rgba(167, 139, 250, 0.45);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.55), rgba(236, 72, 153, 0.45)); transition: filter 0.15s;
+}
+.edit-btn:hover { filter: brightness(1.2); }
+.ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+#workspace { flex: 1; min-height: 0; display: flex; }
+#previewPane { flex: 1 1 0; min-width: 0; min-height: 0; overflow: auto; }
+#outline.collapsed { display: none; }
+@media (max-width: 900px) { #outline { display: none !important; } }
+@media (max-width: 640px) { #preview { padding: 28px 18px 100px; } .doc-stats { display: none; } }
+
+#empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 6px; color: var(--muted); }
+#empty .logo {
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; font-weight: 800; font-size: 24px; color: #fff;
+  background: linear-gradient(135deg, var(--violet), var(--pink)); box-shadow: 0 6px 20px rgba(167, 139, 250, 0.35);
+}
+
+#toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; max-width: 80vw;
+  background: var(--elev); border: 1px solid var(--border-strong); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.2s, transform 0.2s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.ok { border-color: rgba(52, 211, 153, 0.5); color: var(--green); }
+#toast.error { border-color: rgba(248, 113, 113, 0.5); color: var(--red); }
+#toast.info { border-color: rgba(34, 211, 238, 0.5); color: var(--cyan); }
